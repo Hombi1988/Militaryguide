@@ -88,12 +88,35 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .start{text-align:center}.start h1{font-size:34px}
 ol{padding-left:22px;display:grid;gap:8px}
 .err{color:#ff9a84;font-weight:600}
+/* ---------- Laptop ---------- */
+#app.wide{max-width:none;padding:0;height:100dvh;min-height:0;display:grid;grid-template-columns:230px minmax(0,1fr);overflow:hidden}
+.sb{background:#1b2024;border-right:1px solid var(--ln);padding:22px 14px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.sb img{width:104px;height:104px;border-radius:23px;margin:0 auto 6px;display:block}
+.sb h1{font-size:23px;text-align:center;flex:none;margin-bottom:18px}
+.sb button:not([data-go]){font:600 20px/1.2 Cond,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);padding:13px 14px;border-radius:6px}
+.sb button:hover{color:var(--tx)}.sb button.a{background:var(--ac)!important;color:var(--on)!important}
+.sb .msg{border:1px solid var(--ln);border-radius:6px;padding:10px 12px}.sb .sp{flex:1}
+.mn{display:grid;grid-template-columns:minmax(380px,34%) minmax(0,1fr);min-height:0}.mn.one{grid-template-columns:minmax(0,1fr)}
+.li,.de{overflow-y:auto;min-height:0}.li{border-right:1px solid var(--ln)}
+.wide header{background:var(--bg);padding:20px 28px 14px;min-height:78px;gap:12px}.wide .li header{padding:20px 22px 14px}
+.wide main{padding:6px 28px 36px;gap:14px}.wide .li main{padding:6px 22px 30px;gap:11px}
+.wide .btn.top{width:auto;font-size:18px;padding:11px 20px}.wide .btn.o.top{padding:9px 18px}
+.wide .c[data-go]:hover,.wide .c[data-sel]:hover{border-color:var(--mu)}.c.on{outline:2px solid var(--ac)}
+.wide .de main>.btn,.wide .de form>.btn{max-width:420px}
+.wide .uv{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}.wide .uv.no{grid-template-columns:1fr}.wide .uv>div{display:grid;gap:14px;min-width:0}
+.wide .uv section h2{margin-top:0}
+.wide #edit{grid-template-columns:1fr 1fr;gap:18px 26px!important;max-width:1100px}.wide #edit .full{grid-column:1/-1}
+.wide #edit .big{grid-row:span 2;grid-template-rows:auto 1fr}.wide #edit textarea{min-height:140px}.wide #edit .big textarea{min-height:330px}
+.wide .ed{grid-template-columns:repeat(auto-fill,150px)}.wide .ed .add{grid-column:span 2;aspect-ratio:auto;min-height:150px}
+.wide #doc{max-width:640px}.wide .pw{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start}
+.pl,.pr{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.wide .pl{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}.wide .pr{position:sticky;top:96px}
+.wide .rn{max-width:820px}.drag .add{background:var(--sel)}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<script src="firebase-config.js?v=2"></script>
-<script src="cloud.bundle.js?v=2"></script>
+<script src="firebase-config.js?v=3"></script>
+<script src="cloud.bundle.js?v=3"></script>
 <script>
 'use strict';
 /* ---------- Daten ---------- */
@@ -172,8 +195,9 @@ setInterval(()=>{if(!document.hidden)sync()},60000);
 const COL=['','#d4573f','#df8a45','#e0bb4a','#a3b954','#5f9e58'],MOUTH=['','M7.5 17.5q4.5-5 9 0','M8 16.8q4-2.6 8 0','M8 16h8','M8 15q4 3 8 0','M7 14q5 6.5 10 0z'],WORD=['noch nicht geübt','klappt noch nicht','klappt selten','klappt teilweise','klappt meistens','sitzt'];
 const smile=(n,z=40)=>n?`<svg class="sm" role="img" aria-label="${WORD[n]}" width="${z}" height="${z}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="${COL[n]}"/><g fill="#14171a"><circle cx="8.3" cy="9.5" r="1.4"/><circle cx="15.7" cy="9.5" r="1.4"/></g><path d="${MOUTH[n]}" fill="${n===5?'#14171a':'none'}" stroke="#14171a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`:`<svg class="sm" role="img" aria-label="${WORD[0]}" width="${z}" height="${z}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#aab0a8" stroke-width="1.5" stroke-dasharray="3 2.5"/></svg>`;
 const I={back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',ok:'<span class="k"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>',pic:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="10" r="2"/><path d="M4 18l6-5 4 3 3-3 4 4"/></svg>'};
-const pic=id=>`<div class="im"${id?` data-ph="${esc(id)}"`:''}>${I.pic}</div>`;
-async function fillPics(){for(const el of document.querySelectorAll('[data-ph]')){try{const d=await phGet(el.dataset.ph);if(d&&el.isConnected){const i=new Image();i.alt='';i.src=d;const v=el.querySelector('svg:not(.x svg)');if(v)v.remove();el.prepend(i);el.removeAttribute('data-ph')}}catch(e){}}}
+const seen=new Map(),keep=(id,d)=>{seen.delete(id);seen.set(id,d);if(seen.size>80)seen.delete(seen.keys().next().value)};
+const pic=id=>id&&seen.has(id)?`<div class="im"><img alt="" src="${seen.get(id)}"></div>`:`<div class="im"${id?` data-ph="${esc(id)}"`:''}>${I.pic}</div>`;
+async function fillPics(){for(const el of document.querySelectorAll('[data-ph]')){try{const d=await phGet(el.dataset.ph);if(d)keep(el.dataset.ph,d);if(d&&el.isConnected){const i=new Image();i.alt='';i.src=d;const v=el.querySelector('svg:not(.x svg)');if(v)v.remove();el.prepend(i);el.removeAttribute('data-ph')}}catch(e){}}}
 const day=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+'.'+(d.getFullYear()!==new Date().getFullYear()?d.getFullYear():'')};
 const exs=()=>Object.entries(S.ex).map(([id,x])=>Object.assign({id},x)).sort((a,b)=>a.title.localeCompare(b.title,'de',{numeric:true}));
 const log=ex=>Object.entries(S.en).map(([id,e])=>Object.assign({id},e)).filter(e=>e.ex===ex).sort((a,b)=>b.at-a.at);
@@ -181,11 +205,14 @@ const last=(ex,w)=>log(ex).find(e=>e.who===w);
 const score=(ex,w)=>{const e=last(ex,w);return e?e.score:0};
 const other=()=>S.me==='m'?'f':'m';
 function material(ids){const m=new Map();ids.forEach(i=>S.ex[i]&&S.ex[i].material.forEach(x=>{const k=x.toLowerCase();if(!m.has(k))m.set(k,x)}));return [...m.values()]}
-const head=(t,{back,right=''}={})=>`<header>${back?`<button class="ic" data-back="${back}" aria-label="Zurück" style="margin-left:-10px">${I.back}</button>`:''}<h1>${esc(t)}</h1>${right}</header><div class="msg" id="msg" role="status" hidden></div>`;
+const head=(t,{back,right=''}={})=>`<header>${back?`<button class="ic" data-back="${back}" aria-label="Zurück" style="margin-left:-10px">${I.back}</button>`:''}<h1>${esc(t)}</h1>${right}</header>${W?'':'<div class="msg" id="msg" role="status" hidden></div>'}`;
 const names=()=>`<div class="nm"><div class="two"><span>${esc(name('m'))}</span><span>${esc(name('f'))}</span></div></div>`;
-const exRow=x=>`<button class="c" data-go="u/${x.id}">${pic(x.photos[0])}<span class="g t">${esc(x.title)}</span><span class="two"><span>${smile(score(x.id,'m'))}</span><span>${smile(score(x.id,'f'))}</span></span></button>`;
+const exRow=x=>`<button class="c${W&&x.id===picked?' on':''}" data-go="u/${x.id}">${pic(x.photos[0])}<span class="g t">${esc(x.title)}</span><span class="two"><span>${smile(score(x.id,'m'))}</span><span>${smile(score(x.id,'f'))}</span></span></button>`;
+
+const hist=(l)=>l.length?'<h2>Bisher</h2>'+l.map(e=>`<div class="c"><div class="g"><div class="t">${day(e.at)} ${esc(name(e.who))}</div>${e.note?`<div class="s pre">${esc(e.note)}</div>`:''}</div>${smile(e.score,36)}${e.who===S.me?`<button class="ic" style="margin:-8px -8px -8px -6px;color:var(--mu)" data-delen="${e.id}" aria-label="Eintrag löschen">${I.x}</button>`:''}</div>`).join(''):'';
 
 /* ---------- Ansichten ---------- */
+const WQ=matchMedia('(min-width:1000px)');let W=false,mode='ex',picked='',dirty=false;
 let draft=null,sel=null,rate=0,skipInstall=false;
 const V={
   start(err){
@@ -195,7 +222,7 @@ const V={
     return {solo:1,html:`<main class="start"><img class="logo" src="icon-512.png" alt=""><h1>Militaryguide</h1><p>Installiere die App zuerst auf deinem Handy.</p><div class="box" style="text-align:left">${ios?'<ol><li>Diese Seite in Safari öffnen</li><li>Auf «Teilen» tippen (Viereck mit Pfeil nach oben)</li><li>«Zum Home-Bildschirm» wählen</li><li>Militaryguide über das neue Symbol öffnen</li></ol>':'<ol><li>Im Browser das Menü öffnen (drei Punkte oder Striche)</li><li>«App installieren» oder «Zum Startbildschirm» wählen</li><li>Militaryguide über das neue Symbol öffnen</li></ol>'}</div>${prompt_?'<button class="btn" data-act="install">Jetzt installieren</button>':''}<button class="lk" data-act="skip">Im Browser weiterfahren</button></main>`}},
   ex(){
     const l=exs();
-    return {tab:'ex',html:head('Militaryguide',{right:isMaster()?`<button class="ic ac" data-go="edit/neu" aria-label="Übung erfassen">${I.plus}</button>`:''})+`<main>${seg(0)}${l.length?names()+l.map(exRow).join(''):`<p class="empty">Noch keine Übungen.${isMaster()?'<br>Mit dem Plus oben erfasst du die erste.':''}</p>`}${isMaster()?'<button class="lk" data-go="sicherung">Sicherung</button>':''}</main>`}},
+    return {tab:'ex',html:head(W?'Übungen':'Militaryguide',{right:isMaster()?`<button class="ic ac" data-go="edit/neu" aria-label="Übung erfassen">${I.plus}</button>`:''})+`<main>${W?'':seg(0)}${l.length?names()+l.map(exRow).join(''):`<p class="empty">Noch keine Übungen.${isMaster()?'<br>Mit dem Plus oben erfasst du die erste.':''}</p>`}${isMaster()&&!W?'<button class="lk" data-go="sicherung">Sicherung</button>':''}</main>`}},
   sicherung(){
     if(!isMaster())return gone();
     return {form:1,tab:'ex',html:head('Sicherung',{back:'ex'})+`<main><h2>Sichern</h2><p>Alle Übungen, Fotos und Einträge von euch beiden in einer Datei. Bewahre sie privat auf, sie ist nicht verschlüsselt.</p><button class="btn" data-act="backup" disabled>Wird vorbereitet …</button><p class="s" id="binfo" role="status"></p><h2 style="margin-top:18px">Zurückholen</h2><p>Holt Gelöschtes aus einer Sicherung zurück. Was in der App vorhanden ist, bleibt unverändert.</p><label class="btn o" style="cursor:pointer">Datei wählen<input type="file" id="restore" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label><p class="s" id="rinfo" role="status"></p></main>`,after:prepBackup}},
@@ -204,31 +231,33 @@ const V={
     exs().forEach(x=>{const a=score(x.id,'m'),b=score(x.id,'f');g[!a||!b?3:a>b?0:a<b?1:2].push([Math.abs(a-b),x])});
     const T=['Klappt besser bei '+name('m'),'Klappt besser bei '+name('f'),'Bei beiden gleich','Noch nicht von beiden geübt'];
     const h=g.map((l,i)=>l.length?`<h2>${esc(T[i])}</h2>`+l.sort((p,q)=>q[0]-p[0]).map(p=>exRow(p[1])).join(''):'').join('');
-    return {tab:'ex',html:head('Militaryguide')+`<main>${seg(1)}${h?names()+h:'<p class="empty">Noch keine Übungen.</p>'}</main>`}},
+    return {tab:'ex',html:head(W?'Vergleich':'Militaryguide')+`<main>${W?'':seg(1)}${h?names()+h:'<p class="empty">Noch keine Übungen.</p>'}</main>`}},
   u(id){
     const x=S.ex[id];if(!x)return gone();
     const p=(t,v)=>v?`<section><h2>${t}</h2><p class="pre">${esc(v)}</p></section>`:'';
     const w=k=>{const e=last(id,k);return `<div class="box"><b>${esc(name(k))}</b>${smile(e?e.score:0,58)}<span class="s">${e?day(e.at)+(e.note?'<br><span class="pre">'+esc(e.note)+'</span>':''):'noch nicht geübt'}</span></div>`};
+if(W){const txt=p('Beschreibung',x.desc)+p('Material',x.material.join(', '))+p('Tipps',x.tips);
+      return {tab:'ex',html:head(x.title,{right:(isMaster()?`<button class="btn o top" data-go="edit/${id}">Ändern</button>`:'')+`<button class="btn top" data-go="doc/${id}">Dokumentieren</button>`})+`<main><div class="uv ${x.photos.length&&txt?'':'no'}">${x.photos.length?`<div><div class="pics ${x.photos.length>1?'n':''}">${x.photos.map(pic).join('')}</div></div>`:''}${txt?`<div>${txt}</div>`:''}</div><h2>So klappt es</h2><div class="pair">${w('m')}${w('f')}</div>${hist(log(id))}</main>`}}
     return {tab:'ex',html:head(x.title,{back:'ex',right:isMaster()?`<button class="ic" data-go="edit/${id}" aria-label="Übung ändern">${I.pen}</button>`:''})+`<main>${x.photos.length?`<div class="pics ${x.photos.length>1?'n':''}">${x.photos.map(pic).join('')}</div>`:''}${p('Beschreibung',x.desc)}${p('Material',x.material.join(', '))}${p('Tipps',x.tips)}<h2>So klappt es</h2><div class="pair">${w('m')}${w('f')}</div><button class="btn" data-go="doc/${id}">Dokumentieren</button></main>`}},
   edit(id){
     if(!isMaster())return gone();
     const neu=id==='neu',x=S.ex[id];if(!neu&&!x)return gone();
     draft=neu?{title:'',desc:'',material:[],tips:'',photos:[]}:JSON.parse(JSON.stringify(x));draft.id=neu?uid():id;draft.fresh={};
-    return {form:1,tab:'ex',html:head(neu?'Neue Übung':'Übung ändern',{back:neu?'ex':'u/'+id})+`<main><form id="edit" style="display:grid;gap:16px"><label><h2>Titel</h2><input type="text" name="title" maxlength="100" required value="${esc(draft.title)}"></label><div><h2 style="margin-bottom:7px">Fotos</h2><div class="ed" id="ph"></div></div><label><h2>Beschreibung</h2><textarea name="desc" maxlength="10000">${esc(draft.desc)}</textarea></label><label><h2>Material</h2><textarea name="material" placeholder="Pro Zeile etwas, z. B. Seil">${esc(draft.material.join('\n'))}</textarea></label><label><h2>Tipps</h2><textarea name="tips" maxlength="10000">${esc(draft.tips)}</textarea></label><button class="btn">Speichern</button>${neu?'':'<button type="button" class="lk" data-act="delex">Übung löschen</button>'}</form></main>`,after:drawDraft}},
+    return {form:1,tab:'ex',html:head(neu?'Neue Übung':'Übung ändern',{back:neu?mode:'u/'+id,right:W?'<button class="btn top" form="edit">Speichern</button>':''})+`<main><form id="edit" style="display:grid;gap:16px"><label class="full"><h2>Titel</h2><input type="text" name="title" maxlength="100" required value="${esc(draft.title)}"></label><div class="full"><h2 style="margin-bottom:7px">Fotos</h2><div class="ed" id="ph"></div></div><label class="big"><h2>Beschreibung</h2><textarea name="desc" maxlength="10000">${esc(draft.desc)}</textarea></label><label><h2>Material</h2><textarea name="material" placeholder="Pro Zeile etwas, z. B. Seil">${esc(draft.material.join('\n'))}</textarea></label><label><h2>Tipps</h2><textarea name="tips" maxlength="10000">${esc(draft.tips)}</textarea></label>${W?'':'<button class="btn">Speichern</button>'}${neu?'':'<button type="button" class="lk full" data-act="delex">Übung löschen</button>'}</form></main>`,after:drawDraft}},
   doc(id,plan){
     const x=S.ex[id];if(!x)return gone();rate=0;
     const l=log(id);
-    return {form:1,tab:plan?'tr':'ex',html:head(x.title,{back:plan?'run/'+plan:'u/'+id})+`<main><form id="doc" data-ex="${id}" data-plan="${esc(plan||'')}" style="display:grid;gap:12px"><h2 id="wg">Wie ging es?</h2><div class="rate" role="radiogroup" aria-labelledby="wg">${[1,2,3,4,5].map(i=>`<button type="button" role="radio" aria-checked="false" aria-label="${WORD[i]}" data-rate="${i}">${smile(i,46)}</button>`).join('')}</div><div class="s ends"><span>klappt noch nicht</span><span>sitzt</span></div><label><h2>Notiz</h2><textarea name="note" maxlength="3000" placeholder="Was lief gut, was üben wir weiter?"></textarea></label><button class="btn" disabled>Speichern</button></form>${l.length?'<h2>Bisher</h2>'+l.map(e=>`<div class="c"><div class="g"><div class="t">${day(e.at)} ${esc(name(e.who))}</div>${e.note?`<div class="s pre">${esc(e.note)}</div>`:''}</div>${smile(e.score,36)}${e.who===S.me?`<button class="ic" style="margin:-8px -8px -8px -6px;color:var(--mu)" data-delen="${e.id}" aria-label="Eintrag löschen">${I.x}</button>`:''}</div>`).join(''):''}</main>`}},
+    return {form:1,tab:plan?'tr':'ex',html:head(x.title,{back:plan?'run/'+plan:'u/'+id})+`<main><form id="doc" data-ex="${id}" data-plan="${esc(plan||'')}" style="display:grid;gap:12px"><h2 id="wg">Wie ging es?</h2><div class="rate" role="radiogroup" aria-labelledby="wg">${[1,2,3,4,5].map(i=>`<button type="button" role="radio" aria-checked="false" aria-label="${WORD[i]}" data-rate="${i}">${smile(i,46)}</button>`).join('')}</div><div class="s ends"><span>klappt noch nicht</span><span>sitzt</span></div><label><h2>Notiz</h2><textarea name="note" maxlength="3000" placeholder="Was lief gut, was üben wir weiter?"></textarea></label><button class="btn" disabled>Speichern</button></form>${hist(l)}</main>`}},
   tr(){
     const l=Object.entries(S.pl).sort((a,b)=>b[1].at-a[1].at);
-    return {tab:'tr',html:head('Training')+`<main>${l.length?`<h2>Geplant</h2>`+l.map(([id,p])=>{const n=p.ex.filter(i=>S.ex[i]);return `<button class="c" data-go="run/${id}"><span class="g"><span class="t" style="display:block">${day(p.at)} ${esc(name(p.by))}</span><span class="s">${n.map(i=>esc(S.ex[i].title)).join(', ')}</span></span></button>`}).join(''):'<p class="empty">Kein Training geplant.</p>'}<button class="btn" data-go="plan/neu" ${Object.keys(S.ex).length?'':'disabled'}>Training planen</button></main>`}},
+    return {tab:'tr',html:head('Training')+`<main>${l.length?`<h2>Geplant</h2>`+l.map(([id,p])=>{const n=p.ex.filter(i=>S.ex[i]);return `<button class="c${W&&id===picked?' on':''}" data-go="run/${id}"><span class="g"><span class="t" style="display:block">${day(p.at)} ${esc(name(p.by))}</span><span class="s">${n.map(i=>esc(S.ex[i].title)).join(', ')}</span></span></button>`}).join(''):'<p class="empty">Kein Training geplant.</p>'}<button class="btn" data-go="plan/neu" ${Object.keys(S.ex).length?'':'disabled'}>Training planen</button></main>`}},
   plan(id){
     const p=S.pl[id];if(id!=='neu'&&!p)return gone('tr');sel=new Set(p?p.ex.filter(i=>S.ex[i]):[]);
-    return {form:1,tab:'tr',html:head(p?'Training ändern':'Training planen',{back:p?'run/'+id:'tr'})+`<main>${exs().map(x=>`<button class="c" role="checkbox" aria-checked="${sel.has(x.id)}" data-sel="${x.id}">${I.ok}<span class="g"><span class="t" style="display:block">${esc(x.title)}</span><span class="s">${esc(x.material.join(', ')||'kein Material')}</span></span></button>`).join('')}<div id="take" style="display:grid;gap:12px"></div><button class="btn" data-saveplan="${id}">Training speichern</button></main>`,after:drawTake}},
+    return {form:1,tab:'tr',html:head(p?'Training ändern':'Training planen',{back:p?'run/'+id:'tr'})+`<main class="pw"><div class="pl">${exs().map(x=>`<button class="c" role="checkbox" aria-checked="${sel.has(x.id)}" data-sel="${x.id}">${I.ok}${W?pic(x.photos[0]):''}<span class="g"><span class="t" style="display:block">${esc(x.title)}</span><span class="s">${esc(x.material.join(', ')||'kein Material')}</span></span></button>`).join('')}</div><div class="pr"><div id="take" style="display:grid;gap:12px"></div><button class="btn" data-saveplan="${id}">Training speichern</button></div></main>`,after:drawTake}},
   run(id){
     const p=S.pl[id];if(!p)return gone('tr');
     const m=material(p.ex);
-    return {tab:'tr',html:head('Mein Training',{back:'tr',right:`<button class="ic" data-go="plan/${id}" aria-label="Training ändern">${I.pen}</button>`})+`<main><p class="s">Geplant am ${day(p.at)} von ${esc(name(p.by))}</p>${m.length?`<h2>Material</h2><div class="box list">${m.map(x=>`<button class="row" role="checkbox" aria-checked="${p.ok.includes(x.toLowerCase())}" data-ok="${esc(x.toLowerCase())}" data-plan="${id}">${I.ok}<span>${esc(x)}</span></button>`).join('')}</div>`:''}<h2>Übungen</h2>${p.ex.filter(i=>S.ex[i]).map(i=>{const d=['m','f'].map(w=>log(i).find(e=>e.plan===id&&e.who===w)).filter(Boolean);return `<div class="c"><button data-go="u/${i}" class="g" style="display:flex;gap:12px;align-items:center">${pic(S.ex[i].photos[0])}<span><span class="t" style="display:block">${esc(S.ex[i].title)}</span><span class="s">${d.length?d.map(e=>esc(name(e.who))).join(' und ')+' dokumentiert':'noch offen'}</span></span></button>${d.map(e=>smile(e.score,34)).join('')}<button class="ic" style="border:2px solid var(--ac);color:var(--ac)" data-go="doc/${i}/${id}" aria-label="${esc(S.ex[i].title)} dokumentieren">${I.pen}</button></div>`}).join('')}<button class="btn" data-end="${id}">Training abschliessen</button><button class="lk" data-delplan="${id}">Training löschen</button></main>`}}
+    return {tab:'tr',html:head('Mein Training',{back:'tr',right:`<button class="ic" data-go="plan/${id}" aria-label="Training ändern">${I.pen}</button>`})+`<main class="rn"><p class="s">Geplant am ${day(p.at)} von ${esc(name(p.by))}</p>${m.length?`<h2>Material</h2><div class="box list">${m.map(x=>`<button class="row" role="checkbox" aria-checked="${p.ok.includes(x.toLowerCase())}" data-ok="${esc(x.toLowerCase())}" data-plan="${id}">${I.ok}<span>${esc(x)}</span></button>`).join('')}</div>`:''}<h2>Übungen</h2>${p.ex.filter(i=>S.ex[i]).map(i=>{const d=['m','f'].map(w=>log(i).find(e=>e.plan===id&&e.who===w)).filter(Boolean);return `<div class="c"><button data-go="u/${i}" class="g" style="display:flex;gap:12px;align-items:center">${pic(S.ex[i].photos[0])}<span><span class="t" style="display:block">${esc(S.ex[i].title)}</span><span class="s">${d.length?d.map(e=>esc(name(e.who))).join(' und ')+' dokumentiert':'noch offen'}</span></span></button>${d.map(e=>smile(e.score,34)).join('')}<button class="ic" style="border:2px solid var(--ac);color:var(--ac)" data-go="doc/${i}/${id}" aria-label="${esc(S.ex[i].title)} dokumentieren">${I.pen}</button></div>`}).join('')}<button class="btn" data-end="${id}">Training abschliessen</button><button class="lk" data-delplan="${id}">Training löschen</button></main>`}}
 };
 const seg=i=>`<div class="seg"><button class="${i?'':'a'}" data-tab="ex">Alle</button><button class="${i?'a':''}" data-tab="vergleich">Vergleich</button></div>`;
 function gone(to='ex'){setTimeout(()=>location.replace('#'+to),0);return {html:''}}
@@ -238,13 +267,29 @@ function render(keep){
   const phone=/Android|iPhone|iPad|iPod/.test(navigator.userAgent),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   draft=null;
   const f=!S.me&&phone&&!app&&!skipInstall?V.install:!S.me||r==='code'?V.start:(Object.prototype.hasOwnProperty.call(V,r)&&!['start','install'].includes(r)?V[r]:V.ex);
+  W=WQ.matches&&!!S.me;dirty=false;if(r==='ex'||r==='vergleich')mode=r;
+  picked=r==='doc'&&a[1]?a[1]:a[0]||'';
+  const el=document.getElementById('app'),old=el.querySelector('.li'),oldD=el.querySelector('.de'),oy=old&&old.dataset.k,ly=old?old.scrollTop:0,dy=oldD?oldD.scrollTop:0;
   const y=scrollY;cur=f(...a.map(decodeURIComponent));
-  const el=document.getElementById('app');el.className=cur.solo?'solo':'';
+  if(cur.solo)W=false;
+  if(W){
+    const act=r==='sicherung'?r:cur.tab==='tr'?'tr':mode,one=r==='sicherung'||r==='plan',top=['ex','vergleich','tr'].includes(r)||!V[r];
+    const tab=(k,t)=>`<button class="${act===k?'a':''}" data-tab="${k}">${t}</button>`;
+    el.className='wide';
+    el.innerHTML=`<aside class="sb"><img src="icon-512.png" alt=""><h1>Militaryguide</h1>${tab('ex','Übungen')}${tab('vergleich','Vergleich')}${tab('tr','Training')}<span class="sp"></span><div class="msg" id="msg" role="status" hidden></div>${isMaster()?tab('sicherung','Sicherung'):''}</aside><div class="mn ${one?'one':''}">${one?'':`<div class="li" data-k="${act}">${top?cur.html:V[act]().html}</div>`}<div class="de">${top?`<p class="empty" style="margin-top:20vh">${act==='tr'?'Links ein Training wählen oder ein neues planen.':'Links eine Übung wählen.'}</p>`:cur.html}</div></div>`;
+    if(cur.after)cur.after();status();fillPics();
+    const li=el.querySelector('.li');if(li&&oy===act)li.scrollTop=ly;
+    const on=el.querySelector('.li .on');if(on)on.scrollIntoView({block:'nearest'});
+    if(keep)el.querySelector('.de').scrollTop=dy;
+    return;
+  }
+  el.className=cur.solo?'solo':'';
   el.innerHTML=cur.html+(cur.solo?'':`<nav><div><button class="${cur.tab==='ex'?'a':''}" data-tab="ex">Übungen</button><button class="${cur.tab==='tr'?'a':''}" data-tab="tr">Training</button></div></nav>`);
   if(cur.after)cur.after();
   status();fillPics();scrollTo(0,keep?y:0);
 }
 /* Nach dem Abgleich neu zeichnen, aber nie waehrend jemand etwas eintippt oder auswaehlt */
+WQ.addEventListener('change',()=>{if(!cur||!cur.form)render()});
 function refresh(){if(cur&&!cur.form&&!cur.solo)render(true)}
 let depth=0;
 const go=h=>{depth++;location.hash=h};
@@ -253,7 +298,7 @@ addEventListener('hashchange',()=>render());
 
 function drawDraft(){
   const b=document.getElementById('ph');if(!b||!draft)return;
-  b.innerHTML=draft.photos.map(id=>`<div class="im" ${draft.fresh[id]?'':`data-ph="${esc(id)}"`}>${draft.fresh[id]?`<img alt="" src="${draft.fresh[id]}">`:I.pic}<button type="button" class="x" data-delph="${esc(id)}" aria-label="Foto entfernen">${I.x}</button></div>`).join('')+(draft.photos.length<12?`<label class="add"><span>Foto<br>hinzufügen</span><input type="file" id="file" accept="image/*" multiple></label>`:'');
+  b.innerHTML=draft.photos.map(id=>`<div class="im" ${draft.fresh[id]?'':`data-ph="${esc(id)}"`}>${draft.fresh[id]?`<img alt="" src="${draft.fresh[id]}">`:I.pic}<button type="button" class="x" data-delph="${esc(id)}" aria-label="Foto entfernen">${I.x}</button></div>`).join('')+(draft.photos.length<12?`<label class="add"><span>${W?'Fotos hierhin ziehen<br>oder klicken':'Foto<br>hinzufügen'}</span><input type="file" id="file" accept="image/*" multiple></label>`:'');
   fillPics();
 }
 function drawTake(){
@@ -321,10 +366,11 @@ let prompt_=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e;if(!S.me)render()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(dirty&&(d.go||d.tab||d.back)&&!confirm('Deine Eingaben sind noch nicht gespeichert. Trotzdem verlassen?'))return;
   if(d.go)go(d.go);
   else if(d.tab){depth=0;location.replace('#'+d.tab)}
   else if(d.back)back(d.back);
-  else if(d.rate){rate=+d.rate;document.querySelectorAll('[data-rate]').forEach(x=>x.setAttribute('aria-checked',x===b));document.querySelector('#doc .btn').disabled=false}
+  else if(d.rate){rate=+d.rate;dirty=true;document.querySelectorAll('[data-rate]').forEach(x=>x.setAttribute('aria-checked',x===b));document.querySelector('#doc .btn').disabled=false}
   else if(d.sel){sel.has(d.sel)?sel.delete(d.sel):sel.add(d.sel);b.setAttribute('aria-checked',sel.has(d.sel));drawTake()}
   else if(d.saveplan){
     const old=S.pl[d.saveplan],ids=exs().map(x=>x.id).filter(i=>sel.has(i));
@@ -337,8 +383,8 @@ document.addEventListener('click',e=>{
     if(!open||confirm(open+(open===1?' Übung ist':' Übungen sind')+' noch nicht dokumentiert. Trotzdem abschliessen?')){change({op:'del',col:'pl',id:d.end});depth=0;location.replace('#tr')}
   }
   else if(d.delplan){if(confirm('Dieses geplante Training löschen?')){change({op:'del',col:'pl',id:d.delplan});depth=0;location.replace('#tr')}}
-  else if(d.delen){if(confirm('Diesen Eintrag löschen?')){change({op:'del',col:'en',id:d.delen});b.closest('.c').remove()}}
-  else if(d.delph){draft.photos=draft.photos.filter(x=>x!==d.delph);drawDraft()}
+  else if(d.delen){if(confirm('Diesen Eintrag löschen?')){change({op:'del',col:'en',id:d.delen});if(cur.form)b.closest('.c').remove();else render(true)}}
+  else if(d.delph){dirty=true;draft.photos=draft.photos.filter(x=>x!==d.delph);drawDraft()}
   else if(d.act==='delex'){
     const id=draft.id;
     if(confirm('Übung «'+S.ex[id].title+'» mit allen Fotos und Einträgen löschen?')){
@@ -352,13 +398,22 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',async e=>{
   if(e.target.id==='restore'){const f=e.target.files[0];e.target.value='';if(f)restore(f);return}
   if(e.target.id!=='file')return;
-  const mine=draft,files=[...e.target.files];let bad=0;
+  addPhotos([...e.target.files]);
+});
+async function addPhotos(files){
+  const mine=draft;let bad=0;if(!mine||!files.length)return;dirty=true;
   for(const f of files){if(mine.photos.length>=12)break;try{const d=await shrink(f),id=uid();mine.fresh[id]=d;mine.photos.push(id)}catch(x){bad++}}
   if(draft===mine)drawDraft();
   if(bad)alert(bad===1?'Ein Foto konnte nicht gelesen werden.':bad+' Fotos konnten nicht gelesen werden.');
-});
+}
+document.addEventListener('input',e=>{if(e.target.closest('#edit,#doc'))dirty=true});
+/* Fotos ins Fenster ziehen */
+const isFile=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+addEventListener('dragover',e=>{if(isFile(e)){e.preventDefault();document.body.classList.toggle('drag',!!draft)}});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});
+addEventListener('drop',e=>{if(isFile(e)){e.preventDefault();document.body.classList.remove('drag');if(draft)addPhotos([...e.dataTransfer.files])}});
 document.addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.target,b=f.querySelector('.btn');
+  e.preventDefault();const f=e.target,b=e.submitter||f.querySelector('.btn');
   if(f.id==='join'){
     const err=document.getElementById('err'),n=f.n.value.trim(),c=f.c.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
     err.textContent='';if(!n||!c)return;b.disabled=true;b.textContent='Einen Moment …';
