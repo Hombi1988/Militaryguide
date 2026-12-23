@@ -68,6 +68,7 @@ nav .a{color:var(--ac);border-color:var(--ac)}
 .pics .im{width:100%;height:auto;aspect-ratio:4/3;scroll-snap-align:center}
 .pics.n .im{width:88%}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair.solo1{grid-template-columns:1fr}
 .pair .box{display:grid;justify-items:center;align-content:start;gap:8px;text-align:center}
 .rate{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .rate button{background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:9px 0;display:grid;place-items:center}
@@ -115,8 +116,8 @@ ol{padding-left:22px;display:grid;gap:8px}
 </head>
 <body>
 <div id="app"></div>
-<script src="firebase-config.js?v=3"></script>
-<script src="cloud.bundle.js?v=3"></script>
+<script src="firebase-config.js?v=4"></script>
+<script src="cloud.bundle.js?v=4"></script>
 <script>
 'use strict';
 /* ---------- Daten ---------- */
@@ -126,7 +127,9 @@ let S;try{S=normalize(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=normaliz
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Der Speicher auf diesem Gerät ist voll. Die letzte Änderung konnte nicht gespeichert werden.')}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const name=w=>(S.pp[w]&&S.pp[w].name)||(w==='m'?'Master':'Mutter');
+const name=w=>(S.pp[w]&&S.pp[w].name)||(w==='m'?'Master':'2. Person');
+/* Nur wer sich mit seinem Code angemeldet hat, wird angezeigt */
+const people=()=>['m','f'].filter(w=>w===S.me||S.pp[w]);
 const isMaster=()=>S.me==='m';
 
 /* Fotos: IndexedDB */
@@ -206,8 +209,8 @@ const score=(ex,w)=>{const e=last(ex,w);return e?e.score:0};
 const other=()=>S.me==='m'?'f':'m';
 function material(ids){const m=new Map();ids.forEach(i=>S.ex[i]&&S.ex[i].material.forEach(x=>{const k=x.toLowerCase();if(!m.has(k))m.set(k,x)}));return [...m.values()]}
 const head=(t,{back,right=''}={})=>`<header>${back?`<button class="ic" data-back="${back}" aria-label="Zurück" style="margin-left:-10px">${I.back}</button>`:''}<h1>${esc(t)}</h1>${right}</header>${W?'':'<div class="msg" id="msg" role="status" hidden></div>'}`;
-const names=()=>`<div class="nm"><div class="two"><span>${esc(name('m'))}</span><span>${esc(name('f'))}</span></div></div>`;
-const exRow=x=>`<button class="c${W&&x.id===picked?' on':''}" data-go="u/${x.id}">${pic(x.photos[0])}<span class="g t">${esc(x.title)}</span><span class="two"><span>${smile(score(x.id,'m'))}</span><span>${smile(score(x.id,'f'))}</span></span></button>`;
+const names=()=>`<div class="nm"><div class="two">${people().map(w=>`<span>${esc(name(w))}</span>`).join('')}</div></div>`;
+const exRow=x=>`<button class="c${W&&x.id===picked?' on':''}" data-go="u/${x.id}">${pic(x.photos[0])}<span class="g t">${esc(x.title)}</span><span class="two">${people().map(w=>`<span>${smile(score(x.id,w))}</span>`).join('')}</span></button>`;
 
 const hist=(l)=>l.length?'<h2>Bisher</h2>'+l.map(e=>`<div class="c"><div class="g"><div class="t">${day(e.at)} ${esc(name(e.who))}</div>${e.note?`<div class="s pre">${esc(e.note)}</div>`:''}</div>${smile(e.score,36)}${e.who===S.me?`<button class="ic" style="margin:-8px -8px -8px -6px;color:var(--mu)" data-delen="${e.id}" aria-label="Eintrag löschen">${I.x}</button>`:''}</div>`).join(''):'';
 
@@ -225,8 +228,9 @@ const V={
     return {tab:'ex',html:head(W?'Übungen':'Militaryguide',{right:isMaster()?`<button class="ic ac" data-go="edit/neu" aria-label="Übung erfassen">${I.plus}</button>`:''})+`<main>${W?'':seg(0)}${l.length?names()+l.map(exRow).join(''):`<p class="empty">Noch keine Übungen.${isMaster()?'<br>Mit dem Plus oben erfasst du die erste.':''}</p>`}${isMaster()&&!W?'<button class="lk" data-go="sicherung">Sicherung</button>':''}</main>`}},
   sicherung(){
     if(!isMaster())return gone();
-    return {form:1,tab:'ex',html:head('Sicherung',{back:'ex'})+`<main><h2>Sichern</h2><p>Alle Übungen, Fotos und Einträge von euch beiden in einer Datei. Bewahre sie privat auf, sie ist nicht verschlüsselt.</p><button class="btn" data-act="backup" disabled>Wird vorbereitet …</button><p class="s" id="binfo" role="status"></p><h2 style="margin-top:18px">Zurückholen</h2><p>Holt Gelöschtes aus einer Sicherung zurück. Was in der App vorhanden ist, bleibt unverändert.</p><label class="btn o" style="cursor:pointer">Datei wählen<input type="file" id="restore" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label><p class="s" id="rinfo" role="status"></p></main>`,after:prepBackup}},
+    return {form:1,tab:'ex',html:head('Sicherung',{back:'ex'})+`<main><h2>Sichern</h2><p>Alle Übungen, Fotos und Einträge in einer Datei. Bewahre sie privat auf, sie ist nicht verschlüsselt.</p><button class="btn" data-act="backup" disabled>Wird vorbereitet …</button><p class="s" id="binfo" role="status"></p><h2 style="margin-top:18px">Zurückholen</h2><p>Holt Gelöschtes aus einer Sicherung zurück. Was in der App vorhanden ist, bleibt unverändert.</p><label class="btn o" style="cursor:pointer">Datei wählen<input type="file" id="restore" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label><p class="s" id="rinfo" role="status"></p></main>`,after:prepBackup}},
   vergleich(){
+    if(people().length<2)return gone();
     const g=[[],[],[],[]];
     exs().forEach(x=>{const a=score(x.id,'m'),b=score(x.id,'f');g[!a||!b?3:a>b?0:a<b?1:2].push([Math.abs(a-b),x])});
     const T=['Klappt besser bei '+name('m'),'Klappt besser bei '+name('f'),'Bei beiden gleich','Noch nicht von beiden geübt'];
@@ -237,8 +241,8 @@ const V={
     const p=(t,v)=>v?`<section><h2>${t}</h2><p class="pre">${esc(v)}</p></section>`:'';
     const w=k=>{const e=last(id,k);return `<div class="box"><b>${esc(name(k))}</b>${smile(e?e.score:0,58)}<span class="s">${e?day(e.at)+(e.note?'<br><span class="pre">'+esc(e.note)+'</span>':''):'noch nicht geübt'}</span></div>`};
 if(W){const txt=p('Beschreibung',x.desc)+p('Material',x.material.join(', '))+p('Tipps',x.tips);
-      return {tab:'ex',html:head(x.title,{right:(isMaster()?`<button class="btn o top" data-go="edit/${id}">Ändern</button>`:'')+`<button class="btn top" data-go="doc/${id}">Dokumentieren</button>`})+`<main><div class="uv ${x.photos.length&&txt?'':'no'}">${x.photos.length?`<div><div class="pics ${x.photos.length>1?'n':''}">${x.photos.map(pic).join('')}</div></div>`:''}${txt?`<div>${txt}</div>`:''}</div><h2>So klappt es</h2><div class="pair">${w('m')}${w('f')}</div>${hist(log(id))}</main>`}}
-    return {tab:'ex',html:head(x.title,{back:'ex',right:isMaster()?`<button class="ic" data-go="edit/${id}" aria-label="Übung ändern">${I.pen}</button>`:''})+`<main>${x.photos.length?`<div class="pics ${x.photos.length>1?'n':''}">${x.photos.map(pic).join('')}</div>`:''}${p('Beschreibung',x.desc)}${p('Material',x.material.join(', '))}${p('Tipps',x.tips)}<h2>So klappt es</h2><div class="pair">${w('m')}${w('f')}</div><button class="btn" data-go="doc/${id}">Dokumentieren</button></main>`}},
+      return {tab:'ex',html:head(x.title,{right:(isMaster()?`<button class="btn o top" data-go="edit/${id}">Ändern</button>`:'')+`<button class="btn top" data-go="doc/${id}">Dokumentieren</button>`})+`<main><div class="uv ${x.photos.length&&txt?'':'no'}">${x.photos.length?`<div><div class="pics ${x.photos.length>1?'n':''}">${x.photos.map(pic).join('')}</div></div>`:''}${txt?`<div>${txt}</div>`:''}</div><h2>So klappt es</h2><div class="pair${people().length<2?' solo1':''}">${people().map(w).join('')}</div>${hist(log(id))}</main>`}}
+    return {tab:'ex',html:head(x.title,{back:'ex',right:isMaster()?`<button class="ic" data-go="edit/${id}" aria-label="Übung ändern">${I.pen}</button>`:''})+`<main>${x.photos.length?`<div class="pics ${x.photos.length>1?'n':''}">${x.photos.map(pic).join('')}</div>`:''}${p('Beschreibung',x.desc)}${p('Material',x.material.join(', '))}${p('Tipps',x.tips)}<h2>So klappt es</h2><div class="pair${people().length<2?' solo1':''}">${people().map(w).join('')}</div><button class="btn" data-go="doc/${id}">Dokumentieren</button></main>`}},
   edit(id){
     if(!isMaster())return gone();
     const neu=id==='neu',x=S.ex[id];if(!neu&&!x)return gone();
@@ -259,7 +263,7 @@ if(W){const txt=p('Beschreibung',x.desc)+p('Material',x.material.join(', '))+p('
     const m=material(p.ex);
     return {tab:'tr',html:head('Mein Training',{back:'tr',right:`<button class="ic" data-go="plan/${id}" aria-label="Training ändern">${I.pen}</button>`})+`<main class="rn"><p class="s">Geplant am ${day(p.at)} von ${esc(name(p.by))}</p>${m.length?`<h2>Material</h2><div class="box list">${m.map(x=>`<button class="row" role="checkbox" aria-checked="${p.ok.includes(x.toLowerCase())}" data-ok="${esc(x.toLowerCase())}" data-plan="${id}">${I.ok}<span>${esc(x)}</span></button>`).join('')}</div>`:''}<h2>Übungen</h2>${p.ex.filter(i=>S.ex[i]).map(i=>{const d=['m','f'].map(w=>log(i).find(e=>e.plan===id&&e.who===w)).filter(Boolean);return `<div class="c"><button data-go="u/${i}" class="g" style="display:flex;gap:12px;align-items:center">${pic(S.ex[i].photos[0])}<span><span class="t" style="display:block">${esc(S.ex[i].title)}</span><span class="s">${d.length?d.map(e=>esc(name(e.who))).join(' und ')+' dokumentiert':'noch offen'}</span></span></button>${d.map(e=>smile(e.score,34)).join('')}<button class="ic" style="border:2px solid var(--ac);color:var(--ac)" data-go="doc/${i}/${id}" aria-label="${esc(S.ex[i].title)} dokumentieren">${I.pen}</button></div>`}).join('')}<button class="btn" data-end="${id}">Training abschliessen</button><button class="lk" data-delplan="${id}">Training löschen</button></main>`}}
 };
-const seg=i=>`<div class="seg"><button class="${i?'':'a'}" data-tab="ex">Alle</button><button class="${i?'a':''}" data-tab="vergleich">Vergleich</button></div>`;
+const seg=i=>people().length<2?'':`<div class="seg"><button class="${i?'':'a'}" data-tab="ex">Alle</button><button class="${i?'a':''}" data-tab="vergleich">Vergleich</button></div>`;
 function gone(to='ex'){setTimeout(()=>location.replace('#'+to),0);return {html:''}}
 let cur;
 function render(keep){
@@ -267,7 +271,7 @@ function render(keep){
   const phone=/Android|iPhone|iPad|iPod/.test(navigator.userAgent),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   draft=null;
   const f=!S.me&&phone&&!app&&!skipInstall?V.install:!S.me||r==='code'?V.start:(Object.prototype.hasOwnProperty.call(V,r)&&!['start','install'].includes(r)?V[r]:V.ex);
-  W=WQ.matches&&!!S.me;dirty=false;if(r==='ex'||r==='vergleich')mode=r;
+  W=WQ.matches&&!!S.me;dirty=false;if(r==='ex'||r==='vergleich')mode=r;if(people().length<2)mode='ex';
   picked=r==='doc'&&a[1]?a[1]:a[0]||'';
   const el=document.getElementById('app'),old=el.querySelector('.li'),oldD=el.querySelector('.de'),oy=old&&old.dataset.k,ly=old?old.scrollTop:0,dy=oldD?oldD.scrollTop:0;
   const y=scrollY;cur=f(...a.map(decodeURIComponent));
@@ -276,7 +280,7 @@ function render(keep){
     const act=r==='sicherung'?r:cur.tab==='tr'?'tr':mode,one=r==='sicherung'||r==='plan',top=['ex','vergleich','tr'].includes(r)||!V[r];
     const tab=(k,t)=>`<button class="${act===k?'a':''}" data-tab="${k}">${t}</button>`;
     el.className='wide';
-    el.innerHTML=`<aside class="sb"><img src="icon-512.png" alt=""><h1>Militaryguide</h1>${tab('ex','Übungen')}${tab('vergleich','Vergleich')}${tab('tr','Training')}<span class="sp"></span><div class="msg" id="msg" role="status" hidden></div>${isMaster()?tab('sicherung','Sicherung'):''}</aside><div class="mn ${one?'one':''}">${one?'':`<div class="li" data-k="${act}">${top?cur.html:V[act]().html}</div>`}<div class="de">${top?`<p class="empty" style="margin-top:20vh">${act==='tr'?'Links ein Training wählen oder ein neues planen.':'Links eine Übung wählen.'}</p>`:cur.html}</div></div>`;
+    el.innerHTML=`<aside class="sb"><img src="icon-512.png" alt=""><h1>Militaryguide</h1>${tab('ex','Übungen')}${people().length>1?tab('vergleich','Vergleich'):''}${tab('tr','Training')}<span class="sp"></span><div class="msg" id="msg" role="status" hidden></div>${isMaster()?tab('sicherung','Sicherung'):''}</aside><div class="mn ${one?'one':''}">${one?'':`<div class="li" data-k="${act}">${top?cur.html:V[act]().html}</div>`}<div class="de">${top?`<p class="empty" style="margin-top:20vh">${act==='tr'?'Links ein Training wählen oder ein neues planen.':'Links eine Übung wählen.'}</p>`:cur.html}</div></div>`;
     if(cur.after)cur.after();status();fillPics();
     const li=el.querySelector('.li');if(li&&oy===act)li.scrollTop=ly;
     const on=el.querySelector('.li .on');if(on)on.scrollIntoView({block:'nearest'});
