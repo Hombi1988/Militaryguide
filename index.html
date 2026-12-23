@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Militaryguide</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14171a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Militaryguide">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Stencil;src:url(stencil.woff2);font-display:swap}
+@font-face{font-family:Cond;src:url(condensed.woff2);font-weight:600;font-display:swap}
+@font-face{font-family:Barlow;src:url(barlow400.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Barlow;src:url(barlow600.woff2);font-weight:600;font-display:swap}
+:root{--bg:#14171a;--card:#20252a;--ln:#3a4148;--tx:#f1f0e8;--mu:#aab0a8;--ac:#c9a56b;--on:#14171a;--im:#2d343a;--sel:#3a3424;color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--tx);font:400 17px/1.45 Barlow,system-ui,sans-serif;min-height:100dvh}
+#app{max-width:560px;margin:0 auto;min-height:100dvh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#app.solo{padding-bottom:env(safe-area-inset-bottom)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:#23282c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 372 96' preserveAspectRatio='xMidYMid slice'%3E%3Cpath fill='%2330373c' d='M-10 20Q40-15 90 15T170 5 200 45 120 60 60 50 0 62ZM150 70Q200 40 250 66T340 52 400 90 330 110 240 98 170 112Z'/%3E%3Cpath fill='%23191d20' d='M230-10Q270 20 320 5T400 25 372 48 300 40 250 34ZM20 75Q60 60 100 82T150 100 90 115 10 108Z'/%3E%3Cpath fill='%233b4243' d='M185 30Q215 18 240 38T290 62 230 68 190 55Z'/%3E%3C/svg%3E") center/cover;padding:calc(env(safe-area-inset-top) + 16px) 16px 14px;display:flex;align-items:center;gap:8px;min-height:72px}
+h1{font:400 26px/1.15 Stencil,sans-serif;flex:1;overflow-wrap:anywhere}
+.ic{width:44px;height:44px;border-radius:6px;display:grid;place-items:center;flex:none}
+.ic.ac{background:var(--ac);color:var(--on)}
+.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.msg{background:var(--sel);color:var(--tx);padding:9px 16px;font-size:15px;border-bottom:1px solid var(--ln)}
+main{padding:16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.c,.box{background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:12px}
+.c{display:flex;gap:12px;align-items:center;width:100%}
+.c>.g{flex:1;min-width:0}
+.t{font-weight:600;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.s{font-size:15px;color:var(--mu);overflow-wrap:anywhere}
+.im{width:54px;height:54px;border-radius:4px;background:var(--im);color:var(--mu);display:grid;place-items:center;flex:none;overflow:hidden}
+.im svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2}
+.im img{width:100%;height:100%;object-fit:cover;display:block}
+h2{font:600 19px/1.2 Cond,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--ac);margin-top:6px}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.btn{display:block;width:100%;background:var(--ac);color:var(--on);border-radius:6px;padding:14px;text-align:center;font:600 21px/1.2 Cond,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.btn.o{background:none;color:var(--ac);border:2px solid var(--ac);padding:12px}
+.btn:disabled{opacity:.45}
+.lk{color:var(--mu);text-decoration:underline;text-underline-offset:3px;padding:12px;text-align:center;font-size:16px}
+.seg{display:flex;background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:4px}
+.seg button{flex:1;padding:9px;text-align:center;border-radius:4px;font:600 19px/1.2 Cond,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.seg .a{background:var(--ac);color:var(--on)}
+.two{display:flex;gap:8px;flex:none}
+.two>*{width:58px;display:grid;place-items:center;text-align:center}
+.nm{display:flex;justify-content:flex-end;padding-right:13px;font-weight:600;font-size:15px;margin-bottom:-6px}
+.nm .two>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.sm{display:block;flex:none}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:560px;margin:0 auto;display:flex}
+nav button{flex:1;text-align:center;padding:17px 0 18px;border-top:3px solid transparent;font:600 19px/1.2 Cond,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+nav .a{color:var(--ac);border-color:var(--ac)}
+.k{width:28px;height:28px;border-radius:4px;border:2px solid var(--mu);display:grid;place-items:center;flex:none}
+.k svg{width:18px;height:18px;fill:none;stroke:var(--on);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+[aria-checked=true] .k{background:var(--ac);border-color:var(--ac)}[aria-checked=true] .k svg{visibility:visible}
+.row{display:flex;gap:12px;align-items:center;width:100%;padding:9px 0}
+.box.list{padding:5px 12px}
+.pics{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:6px}
+.pics .im{width:100%;height:auto;aspect-ratio:4/3;scroll-snap-align:center}
+.pics.n .im{width:88%}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair .box{display:grid;justify-items:center;align-content:start;gap:8px;text-align:center}
+.rate{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.rate button{background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:9px 0;display:grid;place-items:center}
+.rate [aria-checked=true]{outline:3px solid var(--ac);background:var(--sel)}
+.ends{display:flex;justify-content:space-between;margin-top:-4px}
+label{display:grid;gap:7px}
+input[type=text],textarea{width:100%;background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:12px;font-size:17px}
+textarea{min-height:110px;resize:vertical;line-height:1.4}
+::placeholder{color:#8d948c}
+.ed{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ed>*{position:relative;width:100%;height:auto;aspect-ratio:1}
+.ed .x{position:absolute;top:4px;right:4px;width:36px;height:36px;border-radius:6px;background:#14171ae0;color:var(--tx);display:grid;place-items:center}
+.ed .x svg{width:20px;height:20px}
+.add{border:2px dashed var(--ln);border-radius:6px;display:grid;place-items:center;color:var(--ac);font-weight:600;text-align:center;cursor:pointer}
+.add input{position:absolute;opacity:0;width:1px;height:1px}
+.empty{text-align:center;color:var(--mu);padding:36px 16px}
+.logo{width:132px;height:132px;border-radius:29px;margin:calc(env(safe-area-inset-top) + 32px) auto 0;display:block}
+.start{text-align:center}.start h1{font-size:34px}
+ol{padding-left:22px;display:grid;gap:8px}
+.err{color:#ff9a84;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="firebase-config.js?v=2"></script>
+<script src="cloud.bundle.js?v=2"></script>
+<script>
+'use strict';
+/* ---------- Daten ---------- */
+const KEY='militaryguide';
+const normalize=o=>Object.assign({v:1,me:null,ex:{},en:{},pl:{},pp:{},q:[]},o||{});
+let S;try{S=normalize(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=normalize()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Der Speicher auf diesem Gerät ist voll. Die letzte Änderung konnte nicht gespeichert werden.')}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const name=w=>(S.pp[w]&&S.pp[w].name)||(w==='m'?'Master':'Mutter');
+const isMaster=()=>S.me==='m';
+
+/* Fotos: IndexedDB */
+let dbp;const idb=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open(KEY,1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const tx=async(mode,f)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('ph',mode),r=f(t.objectStore('ph'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
+const phGet=id=>tx('readonly',s=>s.get(id)),phPut=(id,v)=>tx('readwrite',s=>s.put(v,id)),phDel=id=>tx('readwrite',s=>s.delete(id)),phKeys=()=>tx('readonly',s=>s.getAllKeys());
+
+/* Änderung: sofort lokal, danach in die Warteschlange */
+function apply(o){
+  if(o.col==='ph')return;
+  if(o.op==='del')delete S[o.col][o.id];
+  else if(o.op==='upd'){if(S[o.col][o.id])S[o.col][o.id]=Object.assign({},S[o.col][o.id],o.data)}
+  else S[o.col][o.id]=o.data;
+}
+function change(...ops){ops.forEach(o=>{apply(o);S.q.push(o)});save();sync()}
+
+/* ---------- Abgleich ---------- */
+let running=false,again=false,lastPull=0,denied=false;
+async function sync(force){
+  if(!S.me)return;
+  if(force)lastPull=0;
+  if(running){again=true;return}
+  running=true;
+  try{
+    do{
+      again=false;await Cloud.ready();
+      for(const o of S.q.slice()){
+        try{
+          let d;if(o.col==='ph'&&o.op==='set'){d=await phGet(o.id);if(!d){S.q=S.q.filter(x=>x!==o);continue}d={data:d}}
+          await Cloud.run(o,d);
+        }catch(e){
+          if(e.code==='permission-denied'||e.code==='invalid-argument'){denied=true;continue}
+          if(e.code!=='not-found')throw e;
+        }
+        S.q=S.q.filter(x=>x!==o);save();
+      }
+      if(Date.now()-lastPull>120000){
+        const r=await Cloud.pull();
+        for(const k in r)S[k]=r[k];
+        S.q.forEach(apply);save();lastPull=Date.now();
+        denied=S.q.length>0&&denied;
+        refresh();loadPhotos();
+      }
+    }while(again);
+  }catch(e){if(e.code==='permission-denied')denied=true;else console.warn('Abgleich später:',e.code||e.message)}
+  running=false;status();
+}
+async function loadPhotos(){
+  try{
+    const want=new Set(Object.values(S.ex).flatMap(x=>x.photos)),have=new Set(await phKeys());
+    for(const id of want)if(!have.has(id)){const d=await Cloud.photo(id);if(d){await phPut(id,d);fillPics()}}
+    const wait=new Set(S.q.filter(o=>o.col==='ph').map(o=>o.id));
+    for(const id of have)if(!want.has(id)&&!wait.has(id)&&!(draft&&draft.photos.includes(id)))await phDel(id);
+  }catch(e){}
+}
+function status(){
+  const m=document.getElementById('msg');if(!m)return;
+  const t=denied?'Kein Zugriff auf die Datenbank. Code neu eingeben?':S.q.length&&!running?'Nur auf diesem Gerät gespeichert. Wird hochgeladen, sobald Netz da ist.':'';
+  m.hidden=!t;m.innerHTML=esc(t)+(denied?' <button data-go="code" style="text-decoration:underline;font-weight:600">Code eingeben</button>':'');
+}
+addEventListener('online',()=>sync(true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+setInterval(()=>{if(!document.hidden)sync()},60000);
+
+/* ---------- Bausteine ---------- */
+const COL=['','#d4573f','#df8a45','#e0bb4a','#a3b954','#5f9e58'],MOUTH=['','M7.5 17.5q4.5-5 9 0','M8 16.8q4-2.6 8 0','M8 16h8','M8 15q4 3 8 0','M7 14q5 6.5 10 0z'],WORD=['noch nicht geübt','klappt noch nicht','klappt selten','klappt teilweise','klappt meistens','sitzt'];
+const smile=(n,z=40)=>n?`<svg class="sm" role="img" aria-label="${WORD[n]}" width="${z}" height="${z}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="${COL[n]}"/><g fill="#14171a"><circle cx="8.3" cy="9.5" r="1.4"/><circle cx="15.7" cy="9.5" r="1.4"/></g><path d="${MOUTH[n]}" fill="${n===5?'#14171a':'none'}" stroke="#14171a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`:`<svg class="sm" role="img" aria-label="${WORD[0]}" width="${z}" height="${z}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#aab0a8" stroke-width="1.5" stroke-dasharray="3 2.5"/></svg>`;
+const I={back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',ok:'<span class="k"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>',pic:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="10" r="2"/><path d="M4 18l6-5 4 3 3-3 4 4"/></svg>'};
+const pic=id=>`<div class="im"${id?` data-ph="${esc(id)}"`:''}>${I.pic}</div>`;
+async function fillPics(){for(const el of document.querySelectorAll('[data-ph]')){try{const d=await phGet(el.dataset.ph);if(d&&el.isConnected){const i=new Image();i.alt='';i.src=d;const v=el.querySelector('svg:not(.x svg)');if(v)v.remove();el.prepend(i);el.removeAttribute('data-ph')}}catch(e){}}}
+const day=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+'.'+(d.getFullYear()!==new Date().getFullYear()?d.getFullYear():'')};
+const exs=()=>Object.entries(S.ex).map(([id,x])=>Object.assign({id},x)).sort((a,b)=>a.title.localeCompare(b.title,'de',{numeric:true}));
+const log=ex=>Object.entries(S.en).map(([id,e])=>Object.assign({id},e)).filter(e=>e.ex===ex).sort((a,b)=>b.at-a.at);
+const last=(ex,w)=>log(ex).find(e=>e.who===w);
+const score=(ex,w)=>{const e=last(ex,w);return e?e.score:0};
+const other=()=>S.me==='m'?'f':'m';
+function material(ids){const m=new Map();ids.forEach(i=>S.ex[i]&&S.ex[i].material.forEach(x=>{const k=x.toLowerCase();if(!m.has(k))m.set(k,x)}));return [...m.values()]}
+const head=(t,{back,right=''}={})=>`<header>${back?`<button class="ic" data-back="${back}" aria-label="Zurück" style="margin-left:-10px">${I.back}</button>`:''}<h1>${esc(t)}</h1>${right}</header><div class="msg" id="msg" role="status" hidden></div>`;
+const names=()=>`<div class="nm"><div class="two"><span>${esc(name('m'))}</span><span>${esc(name('f'))}</span></div></div>`;
+const exRow=x=>`<button class="c" data-go="u/${x.id}">${pic(x.photos[0])}<span class="g t">${esc(x.title)}</span><span class="two"><span>${smile(score(x.id,'m'))}</span><span>${smile(score(x.id,'f'))}</span></span></button>`;
+
+/* ---------- Ansichten ---------- */
+let draft=null,sel=null,rate=0,skipInstall=false;
+const V={
+  start(err){
+    return {solo:1,html:`<main class="start"><img class="logo" src="icon-512.png" alt=""><h1>Militaryguide</h1><form id="join" style="display:grid;gap:16px;text-align:left;margin-top:12px"><label><h2>Dein Name</h2><input type="text" name="n" maxlength="20" autocomplete="given-name" required value="${esc(S.me&&S.pp[S.me]?S.pp[S.me].name:'')}"></label><label><h2>Code</h2><input type="text" name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label><p class="err" id="err" role="alert"></p><button class="btn">Starten</button></form></main>`}},
+  install(){
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+    return {solo:1,html:`<main class="start"><img class="logo" src="icon-512.png" alt=""><h1>Militaryguide</h1><p>Installiere die App zuerst auf deinem Handy.</p><div class="box" style="text-align:left">${ios?'<ol><li>Diese Seite in Safari öffnen</li><li>Auf «Teilen» tippen (Viereck mit Pfeil nach oben)</li><li>«Zum Home-Bildschirm» wählen</li><li>Militaryguide über das neue Symbol öffnen</li></ol>':'<ol><li>Im Browser das Menü öffnen (drei Punkte oder Striche)</li><li>«App installieren» oder «Zum Startbildschirm» wählen</li><li>Militaryguide über das neue Symbol öffnen</li></ol>'}</div>${prompt_?'<button class="btn" data-act="install">Jetzt installieren</button>':''}<button class="lk" data-act="skip">Im Browser weiterfahren</button></main>`}},
+  ex(){
+    const l=exs();
+    return {tab:'ex',html:head('Militaryguide',{right:isMaster()?`<button class="ic ac" data-go="edit/neu" aria-label="Übung erfassen">${I.plus}</button>`:''})+`<main>${seg(0)}${l.length?names()+l.map(exRow).join(''):`<p class="empty">Noch keine Übungen.${isMaster()?'<br>Mit dem Plus oben erfasst du die erste.':''}</p>`}${isMaster()?'<button class="lk" data-go="sicherung">Sicherung</button>':''}</main>`}},
+  sicherung(){
+    if(!isMaster())return gone();
+    return {form:1,tab:'ex',html:head('Sicherung',{back:'ex'})+`<main><h2>Sichern</h2><p>Alle Übungen, Fotos und Einträge von euch beiden in einer Datei. Bewahre sie privat auf, sie ist nicht verschlüsselt.</p><button class="btn" data-act="backup" disabled>Wird vorbereitet …</button><p class="s" id="binfo" role="status"></p><h2 style="margin-top:18px">Zurückholen</h2><p>Holt Gelöschtes aus einer Sicherung zurück. Was in der App vorhanden ist, bleibt unverändert.</p><label class="btn o" style="cursor:pointer">Datei wählen<input type="file" id="restore" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label><p class="s" id="rinfo" role="status"></p></main>`,after:prepBackup}},
+  vergleich(){
+    const g=[[],[],[],[]];
+    exs().forEach(x=>{const a=score(x.id,'m'),b=score(x.id,'f');g[!a||!b?3:a>b?0:a<b?1:2].push([Math.abs(a-b),x])});
+    const T=['Klappt besser bei '+name('m'),'Klappt besser bei '+name('f'),'Bei beiden gleich','Noch nicht von beiden geübt'];
+    const h=g.map((l,i)=>l.length?`<h2>${esc(T[i])}</h2>`+l.sort((p,q)=>q[0]-p[0]).map(p=>exRow(p[1])).join(''):'').join('');
+    return {tab:'ex',html:head('Militaryguide')+`<main>${seg(1)}${h?names()+h:'<p class="empty">Noch keine Übungen.</p>'}</main>`}},
+  u(id){
+    const x=S.ex[id];if(!x)return gone();
+    const p=(t,v)=>v?`<section><h2>${t}</h2><p class="pre">${esc(v)}</p></section>`:'';
+    const w=k=>{const e=last(id,k);return `<div class="box"><b>${esc(name(k))}</b>${smile(e?e.score:0,58)}<span class="s">${e?day(e.at)+(e.note?'<br><span class="pre">'+esc(e.note)+'</span>':''):'noch nicht geübt'}</span></div>`};
+    return {tab:'ex',html:head(x.title,{back:'ex',right:isMaster()?`<button class="ic" data-go="edit/${id}" aria-label="Übung ändern">${I.pen}</button>`:''})+`<main>${x.photos.length?`<div class="pics ${x.photos.length>1?'n':''}">${x.photos.map(pic).join('')}</div>`:''}${p('Beschreibung',x.desc)}${p('Material',x.material.join(', '))}${p('Tipps',x.tips)}<h2>So klappt es</h2><div class="pair">${w('m')}${w('f')}</div><button class="btn" data-go="doc/${id}">Dokumentieren</button></main>`}},
+  edit(id){
+    if(!isMaster())return gone();
+    const neu=id==='neu',x=S.ex[id];if(!neu&&!x)return gone();
+    draft=neu?{title:'',desc:'',material:[],tips:'',photos:[]}:JSON.parse(JSON.stringify(x));draft.id=neu?uid():id;draft.fresh={};
+    return {form:1,tab:'ex',html:head(neu?'Neue Übung':'Übung ändern',{back:neu?'ex':'u/'+id})+`<main><form id="edit" style="display:grid;gap:16px"><label><h2>Titel</h2><input type="text" name="title" maxlength="100" required value="${esc(draft.title)}"></label><div><h2 style="margin-bottom:7px">Fotos</h2><div class="ed" id="ph"></div></div><label><h2>Beschreibung</h2><textarea name="desc" maxlength="10000">${esc(draft.desc)}</textarea></label><label><h2>Material</h2><textarea name="material" placeholder="Pro Zeile etwas, z. B. Seil">${esc(draft.material.join('\n'))}</textarea></label><label><h2>Tipps</h2><textarea name="tips" maxlength="10000">${esc(draft.tips)}</textarea></label><button class="btn">Speichern</button>${neu?'':'<button type="button" class="lk" data-act="delex">Übung löschen</button>'}</form></main>`,after:drawDraft}},
+  doc(id,plan){
+    const x=S.ex[id];if(!x)return gone();rate=0;
+    const l=log(id);
+    return {form:1,tab:plan?'tr':'ex',html:head(x.title,{back:plan?'run/'+plan:'u/'+id})+`<main><form id="doc" data-ex="${id}" data-plan="${esc(plan||'')}" style="display:grid;gap:12px"><h2 id="wg">Wie ging es?</h2><div class="rate" role="radiogroup" aria-labelledby="wg">${[1,2,3,4,5].map(i=>`<button type="button" role="radio" aria-checked="false" aria-label="${WORD[i]}" data-rate="${i}">${smile(i,46)}</button>`).join('')}</div><div class="s ends"><span>klappt noch nicht</span><span>sitzt</span></div><label><h2>Notiz</h2><textarea name="note" maxlength="3000" placeholder="Was lief gut, was üben wir weiter?"></textarea></label><button class="btn" disabled>Speichern</button></form>${l.length?'<h2>Bisher</h2>'+l.map(e=>`<div class="c"><div class="g"><div class="t">${day(e.at)} ${esc(name(e.who))}</div>${e.note?`<div class="s pre">${esc(e.note)}</div>`:''}</div>${smile(e.score,36)}${e.who===S.me?`<button class="ic" style="margin:-8px -8px -8px -6px;color:var(--mu)" data-delen="${e.id}" aria-label="Eintrag löschen">${I.x}</button>`:''}</div>`).join(''):''}</main>`}},
+  tr(){
+    const l=Object.entries(S.pl).sort((a,b)=>b[1].at-a[1].at);
+    return {tab:'tr',html:head('Training')+`<main>${l.length?`<h2>Geplant</h2>`+l.map(([id,p])=>{const n=p.ex.filter(i=>S.ex[i]);return `<button class="c" data-go="run/${id}"><span class="g"><span class="t" style="display:block">${day(p.at)} ${esc(name(p.by))}</span><span class="s">${n.map(i=>esc(S.ex[i].title)).join(', ')}</span></span></button>`}).join(''):'<p class="empty">Kein Training geplant.</p>'}<button class="btn" data-go="plan/neu" ${Object.keys(S.ex).length?'':'disabled'}>Training planen</button></main>`}},
+  plan(id){
+    const p=S.pl[id];if(id!=='neu'&&!p)return gone('tr');sel=new Set(p?p.ex.filter(i=>S.ex[i]):[]);
+    return {form:1,tab:'tr',html:head(p?'Training ändern':'Training planen',{back:p?'run/'+id:'tr'})+`<main>${exs().map(x=>`<button class="c" role="checkbox" aria-checked="${sel.has(x.id)}" data-sel="${x.id}">${I.ok}<span class="g"><span class="t" style="display:block">${esc(x.title)}</span><span class="s">${esc(x.material.join(', ')||'kein Material')}</span></span></button>`).join('')}<div id="take" style="display:grid;gap:12px"></div><button class="btn" data-saveplan="${id}">Training speichern</button></main>`,after:drawTake}},
+  run(id){
+    const p=S.pl[id];if(!p)return gone('tr');
+    const m=material(p.ex);
+    return {tab:'tr',html:head('Mein Training',{back:'tr',right:`<button class="ic" data-go="plan/${id}" aria-label="Training ändern">${I.pen}</button>`})+`<main><p class="s">Geplant am ${day(p.at)} von ${esc(name(p.by))}</p>${m.length?`<h2>Material</h2><div class="box list">${m.map(x=>`<button class="row" role="checkbox" aria-checked="${p.ok.includes(x.toLowerCase())}" data-ok="${esc(x.toLowerCase())}" data-plan="${id}">${I.ok}<span>${esc(x)}</span></button>`).join('')}</div>`:''}<h2>Übungen</h2>${p.ex.filter(i=>S.ex[i]).map(i=>{const d=['m','f'].map(w=>log(i).find(e=>e.plan===id&&e.who===w)).filter(Boolean);return `<div class="c"><button data-go="u/${i}" class="g" style="display:flex;gap:12px;align-items:center">${pic(S.ex[i].photos[0])}<span><span class="t" style="display:block">${esc(S.ex[i].title)}</span><span class="s">${d.length?d.map(e=>esc(name(e.who))).join(' und ')+' dokumentiert':'noch offen'}</span></span></button>${d.map(e=>smile(e.score,34)).join('')}<button class="ic" style="border:2px solid var(--ac);color:var(--ac)" data-go="doc/${i}/${id}" aria-label="${esc(S.ex[i].title)} dokumentieren">${I.pen}</button></div>`}).join('')}<button class="btn" data-end="${id}">Training abschliessen</button><button class="lk" data-delplan="${id}">Training löschen</button></main>`}}
+};
+const seg=i=>`<div class="seg"><button class="${i?'':'a'}" data-tab="ex">Alle</button><button class="${i?'a':''}" data-tab="vergleich">Vergleich</button></div>`;
+function gone(to='ex'){setTimeout(()=>location.replace('#'+to),0);return {html:''}}
+let cur;
+function render(keep){
+  const [r,...a]=(location.hash.slice(1)||'ex').split('/');
+  const phone=/Android|iPhone|iPad|iPod/.test(navigator.userAgent),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  draft=null;
+  const f=!S.me&&phone&&!app&&!skipInstall?V.install:!S.me||r==='code'?V.start:(Object.prototype.hasOwnProperty.call(V,r)&&!['start','install'].includes(r)?V[r]:V.ex);
+  const y=scrollY;cur=f(...a.map(decodeURIComponent));
+  const el=document.getElementById('app');el.className=cur.solo?'solo':'';
+  el.innerHTML=cur.html+(cur.solo?'':`<nav><div><button class="${cur.tab==='ex'?'a':''}" data-tab="ex">Übungen</button><button class="${cur.tab==='tr'?'a':''}" data-tab="tr">Training</button></div></nav>`);
+  if(cur.after)cur.after();
+  status();fillPics();scrollTo(0,keep?y:0);
+}
+/* Nach dem Abgleich neu zeichnen, aber nie waehrend jemand etwas eintippt oder auswaehlt */
+function refresh(){if(cur&&!cur.form&&!cur.solo)render(true)}
+let depth=0;
+const go=h=>{depth++;location.hash=h};
+const back=to=>{if(depth>0){depth--;history.back()}else location.replace('#'+to)};
+addEventListener('hashchange',()=>render());
+
+function drawDraft(){
+  const b=document.getElementById('ph');if(!b||!draft)return;
+  b.innerHTML=draft.photos.map(id=>`<div class="im" ${draft.fresh[id]?'':`data-ph="${esc(id)}"`}>${draft.fresh[id]?`<img alt="" src="${draft.fresh[id]}">`:I.pic}<button type="button" class="x" data-delph="${esc(id)}" aria-label="Foto entfernen">${I.x}</button></div>`).join('')+(draft.photos.length<12?`<label class="add"><span>Foto<br>hinzufügen</span><input type="file" id="file" accept="image/*" multiple></label>`:'');
+  fillPics();
+}
+function drawTake(){
+  const m=material([...sel]),t=document.getElementById('take'),n=sel.size;
+  t.innerHTML=n?`<h2>Mitnehmen für ${n} ${n===1?'Übung':'Übungen'}</h2><div class="box">${m.length?m.map(x=>`<div>${esc(x)}</div>`).join(''):'Kein Material nötig'}</div>`:'';
+  document.querySelector('[data-saveplan]').disabled=!n;
+}
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const i=new Image();i.src=url;await i.decode();
+    let max=1000,q=.8,d;
+    do{const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);max*=.85;q=Math.max(.6,q-.05)}while(d.length>400000&&max>300);
+    return d;
+  }finally{URL.revokeObjectURL(url)}
+}
+
+/* ---------- Sicherung ---------- */
+let bfile=null;
+async function prepBackup(){
+  bfile=null;const photos={};let miss=0;
+  for(const id of new Set(Object.values(S.ex).flatMap(x=>x.photos))){
+    let d=null;try{d=await phGet(id)||await Cloud.ready().then(()=>Cloud.photo(id))}catch(e){}
+    if(d)photos[id]=d;else miss++;
+  }
+  const b=document.querySelector('[data-act=backup]');if(!b)return;
+  const t=new Date(),day=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  bfile=new File([JSON.stringify({app:'militaryguide',v:1,at:Date.now(),ex:S.ex,en:S.en,photos})],'Militaryguide Sicherung '+day+'.json',{type:'application/json'});
+  const n=Object.keys(S.ex).length,k=Object.keys(photos).length;
+  document.getElementById('binfo').textContent=n+(n===1?' Übung, ':' Übungen, ')+k+(k===1?' Foto, ':' Fotos, ')+Object.keys(S.en).length+' Einträge'+(miss?'. Achtung: '+miss+(miss===1?' Foto fehlt':' Fotos fehlen')+', bitte mit Netz nochmals öffnen.':'');
+  b.textContent='Sicherung speichern';b.disabled=false;
+}
+async function giveBackup(){
+  if(!bfile)return;
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[bfile]})){
+    try{await navigator.share({files:[bfile]});return}catch(e){if(e.name==='AbortError')return}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(bfile);a.download=bfile.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+async function restore(file){
+  const info=document.getElementById('rinfo');
+  try{
+    const d=JSON.parse(await file.text());if(d.app!=='militaryguide'||!d.ex||!d.en||!d.photos)throw 0;
+    const good=i=>/^[a-z0-9]{1,40}$/.test(i),str=(x,n)=>String(x==null?'':x).slice(0,n),ops=[];let a=0,b=0;
+    for(const [id,x] of Object.entries(d.ex)){
+      if(!good(id)||S.ex[id]||!x.title)continue;
+      const ph=(x.photos||[]).filter(i=>good(i)&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.photos[i]||'')).slice(0,12);
+      for(const i of ph){await phPut(i,d.photos[i]);ops.push({op:'set',col:'ph',id:i})}
+      ops.push({op:'set',col:'ex',id,data:{title:str(x.title,100),desc:str(x.desc,10000),tips:str(x.tips,10000),material:(x.material||[]).map(m=>str(m,200)).slice(0,100),photos:ph,at:+x.at||Date.now()}});a++;
+    }
+    const known=new Set([...Object.keys(S.ex),...ops.filter(o=>o.col==='ex').map(o=>o.id)]);
+    for(const [id,e] of Object.entries(d.en)){
+      if(!good(id)||S.en[id]||!known.has(e.ex)||!['m','f'].includes(e.who)||![1,2,3,4,5].includes(e.score))continue;
+      const data={ex:e.ex,who:e.who,score:e.score,note:str(e.note,3000),at:+e.at||Date.now()};if(good(e.plan||''))data.plan=e.plan;
+      ops.push({op:'set',col:'en',id,data});b++;
+    }
+    if(ops.length)change(...ops);
+    info.textContent=a||b?'Zurückgeholt: '+a+(a===1?' Übung':' Übungen')+' und '+b+(b===1?' Eintrag.':' Einträge.'):'Es fehlt nichts. Alles aus dieser Sicherung ist schon in der App.';
+    if(ops.length)prepBackup();
+  }catch(e){info.textContent='Diese Datei ist keine Sicherung von Militaryguide.'}
+}
+
+/* ---------- Bedienung ---------- */
+let prompt_=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e;if(!S.me)render()});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go)go(d.go);
+  else if(d.tab){depth=0;location.replace('#'+d.tab)}
+  else if(d.back)back(d.back);
+  else if(d.rate){rate=+d.rate;document.querySelectorAll('[data-rate]').forEach(x=>x.setAttribute('aria-checked',x===b));document.querySelector('#doc .btn').disabled=false}
+  else if(d.sel){sel.has(d.sel)?sel.delete(d.sel):sel.add(d.sel);b.setAttribute('aria-checked',sel.has(d.sel));drawTake()}
+  else if(d.saveplan){
+    const old=S.pl[d.saveplan],ids=exs().map(x=>x.id).filter(i=>sel.has(i));
+    if(old){change({op:'upd',col:'pl',id:d.saveplan,data:{ex:ids}});back('run/'+d.saveplan)}
+    else{const id=uid();change({op:'set',col:'pl',id,data:{ex:ids,by:S.me,at:Date.now(),ok:[]}});location.replace('#run/'+id)}
+  }
+  else if(d.ok!==undefined){const p=S.pl[d.plan];if(!p)return;const ok=p.ok.includes(d.ok)?p.ok.filter(x=>x!==d.ok):p.ok.concat(d.ok);b.setAttribute('aria-checked',ok.includes(d.ok));change({op:'upd',col:'pl',id:d.plan,data:{ok}})}
+  else if(d.end){
+    const p=S.pl[d.end],open=p?p.ex.filter(i=>S.ex[i]&&!Object.values(S.en).some(x=>x.ex===i&&x.plan===d.end)).length:0;
+    if(!open||confirm(open+(open===1?' Übung ist':' Übungen sind')+' noch nicht dokumentiert. Trotzdem abschliessen?')){change({op:'del',col:'pl',id:d.end});depth=0;location.replace('#tr')}
+  }
+  else if(d.delplan){if(confirm('Dieses geplante Training löschen?')){change({op:'del',col:'pl',id:d.delplan});depth=0;location.replace('#tr')}}
+  else if(d.delen){if(confirm('Diesen Eintrag löschen?')){change({op:'del',col:'en',id:d.delen});b.closest('.c').remove()}}
+  else if(d.delph){draft.photos=draft.photos.filter(x=>x!==d.delph);drawDraft()}
+  else if(d.act==='delex'){
+    const id=draft.id;
+    if(confirm('Übung «'+S.ex[id].title+'» mit allen Fotos und Einträgen löschen?')){
+      const ops=S.ex[id].photos.map(p=>({op:'del',col:'ph',id:p})).concat(log(id).map(x=>({op:'del',col:'en',id:x.id})),{op:'del',col:'ex',id});
+      change(...ops);depth=0;location.replace('#ex')}
+  }
+  else if(d.act==='backup')giveBackup();
+  else if(d.act==='skip'){skipInstall=true;render()}
+  else if(d.act==='install'&&prompt_){prompt_.prompt();prompt_=null}
+});
+document.addEventListener('change',async e=>{
+  if(e.target.id==='restore'){const f=e.target.files[0];e.target.value='';if(f)restore(f);return}
+  if(e.target.id!=='file')return;
+  const mine=draft,files=[...e.target.files];let bad=0;
+  for(const f of files){if(mine.photos.length>=12)break;try{const d=await shrink(f),id=uid();mine.fresh[id]=d;mine.photos.push(id)}catch(x){bad++}}
+  if(draft===mine)drawDraft();
+  if(bad)alert(bad===1?'Ein Foto konnte nicht gelesen werden.':bad+' Fotos konnten nicht gelesen werden.');
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,b=f.querySelector('.btn');
+  if(f.id==='join'){
+    const err=document.getElementById('err'),n=f.n.value.trim(),c=f.c.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+    err.textContent='';if(!n||!c)return;b.disabled=true;b.textContent='Einen Moment …';
+    try{S.me=await Cloud.join(c);denied=false;depth=0;history.replaceState(null,'','#ex');change({op:'set',col:'pp',id:S.me,data:{name:n}});render();sync(true);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
+    catch(x){console.warn(x);err.textContent=x.code==='permission-denied'?'Dieser Code stimmt nicht.':/api-key|configuration|admin-restricted|operation-not-allowed/.test(x.code||'')?'Firebase ist noch nicht fertig eingerichtet ('+x.code+').':'Keine Verbindung. Bitte nochmals versuchen.';b.disabled=false;b.textContent='Starten'}
+  }
+  if(f.id==='doc'){
+    if(!rate)return;b.disabled=true;
+    const data={ex:f.dataset.ex,who:S.me,score:rate,note:f.note.value.trim(),at:Date.now()};if(f.dataset.plan)data.plan=f.dataset.plan;
+    change({op:'set',col:'en',id:uid(),data});back(data.plan?'run/'+data.plan:'u/'+data.ex);
+  }
+  if(f.id==='edit'){
+    const title=f.title.value.trim();if(!title){f.title.focus();return}
+    b.disabled=true;const neu=!S.ex[draft.id],old=neu?[]:S.ex[draft.id].photos,D=draft;
+    const mat=[...new Set(f.material.value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean))].slice(0,100);
+    const data={title,desc:f.desc.value.trim(),tips:f.tips.value.trim(),material:mat,photos:D.photos,at:Date.now()};
+    try{for(const p of D.photos)if(D.fresh[p])await phPut(p,D.fresh[p])}catch(x){alert('Die Fotos konnten auf diesem Gerät nicht gespeichert werden.');b.disabled=false;return}
+    change(...D.photos.filter(p=>D.fresh[p]).map(id=>({op:'set',col:'ph',id})),{op:'set',col:'ex',id:D.id,data},...old.filter(p=>!D.photos.includes(p)).map(id=>({op:'del',col:'ph',id})));
+    if(neu)location.replace('#u/'+D.id);else back('u/'+D.id);
+  }
+});
+if('serviceWorker'in navigator&&!/emu=1/.test(location.search))navigator.serviceWorker.register('sw.js');
+render();sync();
+</script>
+</body>
+</html>
