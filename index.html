@@ -54,6 +54,8 @@ h2{font:600 19px/1.2 Cond,sans-serif;text-transform:uppercase;letter-spacing:.06
 .two>*{width:58px;display:grid;place-items:center;text-align:center}
 .nm{display:flex;justify-content:flex-end;padding-right:13px;font-weight:600;font-size:15px;margin-bottom:-6px}
 .nm .two>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.nm{align-items:center}.so{margin-right:auto;display:flex;align-items:center;gap:7px;color:var(--ac);font-weight:600;font-size:16px;padding:8px 10px 8px 0;min-height:40px}
+.so svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.pt{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 .sm{display:block;flex:none}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
 nav div{max-width:560px;margin:0 auto;display:flex}
@@ -116,8 +118,8 @@ ol{padding-left:22px;display:grid;gap:8px}
 </head>
 <body>
 <div id="app"></div>
-<script src="firebase-config.js?v=4"></script>
-<script src="cloud.bundle.js?v=4"></script>
+<script src="firebase-config.js?v=5"></script>
+<script src="cloud.bundle.js?v=5"></script>
 <script>
 'use strict';
 /* ---------- Daten ---------- */
@@ -203,16 +205,22 @@ const pic=id=>id&&seen.has(id)?`<div class="im"><img alt="" src="${seen.get(id)}
 async function fillPics(){for(const el of document.querySelectorAll('[data-ph]')){try{const d=await phGet(el.dataset.ph);if(d)keep(el.dataset.ph,d);if(d&&el.isConnected){const i=new Image();i.alt='';i.src=d;const v=el.querySelector('svg:not(.x svg)');if(v)v.remove();el.prepend(i);el.removeAttribute('data-ph')}}catch(e){}}}
 const day=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+'.'+(d.getFullYear()!==new Date().getFullYear()?d.getFullYear():'')};
 const exs=()=>Object.entries(S.ex).map(([id,x])=>Object.assign({id},x)).sort((a,b)=>a.title.localeCompare(b.title,'de',{numeric:true}));
+/* Sortierung: 'az' oder 'ueben' (eigene Bewertung: schlecht zuerst, noch nie geuebt vor dem, was schon klappt) */
+const RANK=[4,1,2,3,5,6];
+const sorted=()=>{const l=exs();if(S.sort!=='ueben')return l;const k=new Map(l.map(x=>{const e=last(x.id,S.me);return [x.id,[RANK[e?e.score:0],e?e.at:0]]}));return l.sort((a,b)=>{const p=k.get(a.id),q=k.get(b.id);return p[0]-q[0]||p[1]-q[1]})};
+const sortBtn=()=>`<button class="so" data-act="sort" aria-label="Sortierung: ${S.sort==='ueben'?'Zuerst üben':'A bis Z'}. Tippen zum Umschalten."><svg viewBox="0 0 24 24"><path d="M8 5v14M4 15l4 4 4-4M16 19V5M12 9l4-4 4 4"/></svg>${S.sort==='ueben'?'Zuerst üben':'A–Z'}</button>`;
 const log=ex=>Object.entries(S.en).map(([id,e])=>Object.assign({id},e)).filter(e=>e.ex===ex).sort((a,b)=>b.at-a.at);
 const last=(ex,w)=>log(ex).find(e=>e.who===w);
 const score=(ex,w)=>{const e=last(ex,w);return e?e.score:0};
 const other=()=>S.me==='m'?'f':'m';
 function material(ids){const m=new Map();ids.forEach(i=>S.ex[i]&&S.ex[i].material.forEach(x=>{const k=x.toLowerCase();if(!m.has(k))m.set(k,x)}));return [...m.values()]}
 const head=(t,{back,right=''}={})=>`<header>${back?`<button class="ic" data-back="${back}" aria-label="Zurück" style="margin-left:-10px">${I.back}</button>`:''}<h1>${esc(t)}</h1>${right}</header>${W?'':'<div class="msg" id="msg" role="status" hidden></div>'}`;
-const names=()=>`<div class="nm"><div class="two">${people().map(w=>`<span>${esc(name(w))}</span>`).join('')}</div></div>`;
+const names=(so='')=>`<div class="nm">${so}<div class="two">${people().map(w=>`<span>${esc(name(w))}</span>`).join('')}</div></div>`;
 const exRow=x=>`<button class="c${W&&x.id===picked?' on':''}" data-go="u/${x.id}">${pic(x.photos[0])}<span class="g t">${esc(x.title)}</span><span class="two">${people().map(w=>`<span>${smile(score(x.id,w))}</span>`).join('')}</span></button>`;
 
 const hist=(l)=>l.length?'<h2>Bisher</h2>'+l.map(e=>`<div class="c"><div class="g"><div class="t">${day(e.at)} ${esc(name(e.who))}</div>${e.note?`<div class="s pre">${esc(e.note)}</div>`:''}</div>${smile(e.score,36)}${e.who===S.me?`<button class="ic" style="margin:-8px -8px -8px -6px;color:var(--mu)" data-delen="${e.id}" aria-label="Eintrag löschen">${I.x}</button>`:''}</div>`).join(''):'';
+
+const planRows=()=>sorted().map(x=>`<button class="c" role="checkbox" aria-checked="${sel.has(x.id)}" data-sel="${x.id}">${I.ok}${W?pic(x.photos[0]):''}<span class="g"><span class="t" style="display:block">${esc(x.title)}</span><span class="s">${esc(x.material.join(', ')||'kein Material')}</span></span>${smile(score(x.id,S.me),34)}</button>`).join('');
 
 /* ---------- Ansichten ---------- */
 const WQ=matchMedia('(min-width:1000px)');let W=false,mode='ex',picked='',dirty=false;
@@ -224,8 +232,8 @@ const V={
     const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
     return {solo:1,html:`<main class="start"><img class="logo" src="icon-512.png" alt=""><h1>Militaryguide</h1><p>Installiere die App zuerst auf deinem Handy.</p><div class="box" style="text-align:left">${ios?'<ol><li>Diese Seite in Safari öffnen</li><li>Auf «Teilen» tippen (Viereck mit Pfeil nach oben)</li><li>«Zum Home-Bildschirm» wählen</li><li>Militaryguide über das neue Symbol öffnen</li></ol>':'<ol><li>Im Browser das Menü öffnen (drei Punkte oder Striche)</li><li>«App installieren» oder «Zum Startbildschirm» wählen</li><li>Militaryguide über das neue Symbol öffnen</li></ol>'}</div>${prompt_?'<button class="btn" data-act="install">Jetzt installieren</button>':''}<button class="lk" data-act="skip">Im Browser weiterfahren</button></main>`}},
   ex(){
-    const l=exs();
-    return {tab:'ex',html:head(W?'Übungen':'Militaryguide',{right:isMaster()?`<button class="ic ac" data-go="edit/neu" aria-label="Übung erfassen">${I.plus}</button>`:''})+`<main>${W?'':seg(0)}${l.length?names()+l.map(exRow).join(''):`<p class="empty">Noch keine Übungen.${isMaster()?'<br>Mit dem Plus oben erfasst du die erste.':''}</p>`}${isMaster()&&!W?'<button class="lk" data-go="sicherung">Sicherung</button>':''}</main>`}},
+    const l=sorted();
+    return {tab:'ex',html:head(W?'Übungen':'Militaryguide',{right:isMaster()?`<button class="ic ac" data-go="edit/neu" aria-label="Übung erfassen">${I.plus}</button>`:''})+`<main>${W?'':seg(0)}${l.length?names(l.length>1?sortBtn():'')+l.map(exRow).join(''):`<p class="empty">Noch keine Übungen.${isMaster()?'<br>Mit dem Plus oben erfasst du die erste.':''}</p>`}${isMaster()&&!W?'<button class="lk" data-go="sicherung">Sicherung</button>':''}</main>`}},
   sicherung(){
     if(!isMaster())return gone();
     return {form:1,tab:'ex',html:head('Sicherung',{back:'ex'})+`<main><h2>Sichern</h2><p>Alle Übungen, Fotos und Einträge in einer Datei. Bewahre sie privat auf, sie ist nicht verschlüsselt.</p><button class="btn" data-act="backup" disabled>Wird vorbereitet …</button><p class="s" id="binfo" role="status"></p><h2 style="margin-top:18px">Zurückholen</h2><p>Holt Gelöschtes aus einer Sicherung zurück. Was in der App vorhanden ist, bleibt unverändert.</p><label class="btn o" style="cursor:pointer">Datei wählen<input type="file" id="restore" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label><p class="s" id="rinfo" role="status"></p></main>`,after:prepBackup}},
@@ -257,7 +265,7 @@ if(W){const txt=p('Beschreibung',x.desc)+p('Material',x.material.join(', '))+p('
     return {tab:'tr',html:head('Training')+`<main>${l.length?`<h2>Geplant</h2>`+l.map(([id,p])=>{const n=p.ex.filter(i=>S.ex[i]);return `<button class="c${W&&id===picked?' on':''}" data-go="run/${id}"><span class="g"><span class="t" style="display:block">${day(p.at)} ${esc(name(p.by))}</span><span class="s">${n.map(i=>esc(S.ex[i].title)).join(', ')}</span></span></button>`}).join(''):'<p class="empty">Kein Training geplant.</p>'}<button class="btn" data-go="plan/neu" ${Object.keys(S.ex).length?'':'disabled'}>Training planen</button></main>`}},
   plan(id){
     const p=S.pl[id];if(id!=='neu'&&!p)return gone('tr');sel=new Set(p?p.ex.filter(i=>S.ex[i]):[]);
-    return {form:1,tab:'tr',html:head(p?'Training ändern':'Training planen',{back:p?'run/'+id:'tr'})+`<main class="pw"><div class="pl">${exs().map(x=>`<button class="c" role="checkbox" aria-checked="${sel.has(x.id)}" data-sel="${x.id}">${I.ok}${W?pic(x.photos[0]):''}<span class="g"><span class="t" style="display:block">${esc(x.title)}</span><span class="s">${esc(x.material.join(', ')||'kein Material')}</span></span></button>`).join('')}</div><div class="pr"><div id="take" style="display:grid;gap:12px"></div><button class="btn" data-saveplan="${id}">Training speichern</button></div></main>`,after:drawTake}},
+    return {form:1,tab:'tr',html:head(p?'Training ändern':'Training planen',{back:p?'run/'+id:'tr'})+`<main class="pw"><div class="pt">${Object.keys(S.ex).length>1?`<div class="nm">${sortBtn()}</div>`:''}<div class="pl">${planRows()}</div></div><div class="pr"><div id="take" style="display:grid;gap:12px"></div><button class="btn" data-saveplan="${id}">Training speichern</button></div></main>`,after:drawTake}},
   run(id){
     const p=S.pl[id];if(!p)return gone('tr');
     const m=material(p.ex);
@@ -395,6 +403,7 @@ document.addEventListener('click',e=>{
       const ops=S.ex[id].photos.map(p=>({op:'del',col:'ph',id:p})).concat(log(id).map(x=>({op:'del',col:'en',id:x.id})),{op:'del',col:'ex',id});
       change(...ops);depth=0;location.replace('#ex')}
   }
+  else if(d.act==='sort'){S.sort=S.sort==='ueben'?'az':'ueben';save();if(sel&&document.querySelector('.pl')){document.querySelector('.pl').innerHTML=planRows();b.outerHTML=sortBtn();fillPics()}else render(true)}
   else if(d.act==='backup')giveBackup();
   else if(d.act==='skip'){skipInstall=true;render()}
   else if(d.act==='install'&&prompt_){prompt_.prompt();prompt_=null}
