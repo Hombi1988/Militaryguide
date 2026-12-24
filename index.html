@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de-CH">
+<html lang="de-CH" data-v="6" style="background:#14171a">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -118,10 +118,14 @@ ol{padding-left:22px;display:grid;gap:8px}
 </head>
 <body>
 <div id="app"></div>
-<script src="firebase-config.js?v=5"></script>
-<script src="cloud.bundle.js?v=5"></script>
+<script src="firebase-config.js"></script>
 <script>
 'use strict';
+/* Die Cloud wird erst nach dem ersten Bild geladen, damit der Start nie auf sie wartet */
+let cloudP=null;
+const loadCloud=()=>cloudP||(cloudP=new Promise((ok,no)=>{const t=document.createElement('script');t.src='cloud.bundle.js';t.onload=()=>ok(window.CloudLib);t.onerror=()=>{cloudP=null;t.remove();no(new Error('Cloud nicht geladen'))};document.head.append(t)}));
+const Cloud={};for(const f of ['ready','join','run','pull','photo'])Cloud[f]=(...a)=>loadCloud().then(c=>c[f](...a));
+
 /* ---------- Daten ---------- */
 const KEY='militaryguide';
 const normalize=o=>Object.assign({v:1,me:null,ex:{},en:{},pl:{},pp:{},q:[]},o||{});
@@ -448,8 +452,16 @@ document.addEventListener('submit',async e=>{
     if(neu)location.replace('#u/'+D.id);else back('u/'+D.id);
   }
 });
-if('serviceWorker'in navigator&&!/emu=1/.test(location.search))navigator.serviceWorker.register('sw.js');
-render();sync();
+render();
+setTimeout(sync,50);
+/* Neue Version: wird im Hintergrund geholt und erst uebernommen, wenn niemand am Tippen ist */
+let fresh=false;
+if('serviceWorker'in navigator&&!/emu=1/.test(location.search)){
+  const had=!!navigator.serviceWorker.controller;let asked=Date.now();
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||fresh)return;fresh=true;if(!cur.form&&!cur.solo)location.reload()});
+  addEventListener('hashchange',()=>{if(fresh&&!cur.form)location.reload()});
+  navigator.serviceWorker.register('sw.js').then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-asked>36e5){asked=Date.now();g.update().catch(()=>{})}})).catch(()=>{});
+}
 </script>
 </body>
 </html>

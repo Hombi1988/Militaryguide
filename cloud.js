@@ -48,4 +48,4 @@ async function pull() {
   return out;
 }
 async function photo(id) { const d = await limit(getDoc(doc(db, COL.ph, id)), 45000); return d.exists() ? d.data().data : null; }
-window.Cloud = { ready, join, run, pull, photo };
+window.CloudLib = { ready, join, run, pull, photo };
